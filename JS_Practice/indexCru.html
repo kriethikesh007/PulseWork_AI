@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<style>
+    body{
+        background-color: black;
+    }
+    .frame {
+        height: 100%;
+        width: 100%;
+        
+        overflow: hidden;
+    }
+
+    .parent {
+        height: 100%;
+        width: 500%;
+        
+        display: flex;
+        
+    }
+
+    .banner {
+        height: 100%;
+        width: 20%;
+        
+        font-size: 50px;
+    }
+
+    img {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+    }
+</style>
+</head>
+
+<body>
+    <div class="frame">
+        <div class="parent" id="parent">
+            <div class="banner">
+                <img src="https://images.pexels.com/photos/39495643/pexels-photo-39495643.jpeg" alt="">
+            </div>
+            <div class="banner">
+                <img src="https://images.pexels.com/photos/35224529/pexels-photo-35224529.jpeg" alt="">
+            </div>
+            <div class="banner">
+                <img src="https://images.pexels.com/photos/1265618/pexels-photo-1265618.jpeg" alt="">
+            </div>
+            <div class="banner">
+                <img src="https://images.pexels.com/photos/34345889/pexels-photo-34345889.jpeg" alt="">
+            </div>
+            <div class="banner">
+                <img src="https://images.pexels.com/photos/4961908/pexels-photo-4961908.jpeg" alt="">
+            </div>
+        </div>
+    </div>
+
+    <script src="./crousel.js"></script>
+</body>
+
+</html>

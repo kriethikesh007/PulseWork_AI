@@ -1,0 +1,9 @@
+.parent{
+    
+    background-color: rgb(255, 255, 255);
+    margin-left:0%;
+}
+.child{
+    border: 2px solid black;
+    background-color: rgb(255, 1, 1);
+}

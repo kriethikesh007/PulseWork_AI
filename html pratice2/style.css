@@ -1,0 +1,58 @@
+/* body {
+    height: 100%;
+    width: 100%;
+    background-size: cover;
+    background-color: aqua;
+}
+
+div {
+    height: 450px;
+    width: 450px;
+    background-color: rgb(255, 0, 0);
+}
+
+p {
+    height: auto;
+    width: auto;
+    background-color: rgb(255, 255, 255);
+} */
+
+
+
+.name {
+
+    padding-top: 175px;
+    padding-left: 100px;
+    margin-left: 200px;
+    border-radius: 50%;
+    border: 2px solid black;
+    border-width: 5px;
+    border-style: groove;
+}
+
+*/ * {
+    box-sizing: border-box;
+}
+
+.sunny {
+    height: 100px;
+    width: 100px;
+    background-color: rgb(255, 255, 0);
+}
+
+.parent {
+    height: 300px;
+    width: 100%;
+    background-color: aqua;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+}
+
+.child {
+    height: 50%;
+    width: 50%;
+    background-color: rgb(255, 0, 0);
+}

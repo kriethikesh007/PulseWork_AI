@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+
+        //    let a =  function(){
+        //         console.log("Hello ");
+        //         document.write("Hello " + "<br>");
+        //         return 100;
+        //     }
+        //     let b = function(a,b){
+        //         console.log(a+b);
+        //     }
+        //     b(10,5);
+        //     a();
+        //     a();
+        //     a();
+        //     console.log(a);
+
+        // let arr = () => {
+        //     console.log("I am an Arrow function");
+        // }
+
+        // arr();
+        // let arr = [10,20,30,40,50];
+        // document.write(arr)
+        // document.write(arr[2])
+        // let ob= {
+        //     car:"Honda",
+        //     year:2020,
+        //     model:"City"
+        // }
+        // document.write(ob);
+
+        let DC = [
+            { name: "Superman", power: ["laser-eye", "super-strength", "super-human"] },
+            { name: "Batman", power: ["Rich", "super-intelligence", "Fear-tools"] },
+            { name: "WonderWomen", power: ["super-strength", "god-sword"] }
+        ]
+        // console.log(DC);
+        // document.write(DC[0]["name"]+"<br>");
+        // document.write(DC[0]["power"][1]);
+
+        // DC.map((element,index,array)=>{
+        //     console.log(element["name"]+"----"+element["power"]);
+        //     // console.log(index);
+        //     // console.log(array);
+        // })
+
+        let maps = DC.forEach((element,index,array)=>{
+            //console.log(element["name"]+"----"+element["power"]);
+            return "The name is "+element["name"];
+        })
+        console.log(maps);
+
+
+    </script>
+</body>
+
+</html>
