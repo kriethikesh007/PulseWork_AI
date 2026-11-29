@@ -160,11 +160,21 @@ img {
   color: black
 }
 
+.gallery_parent {
+  height: 300px;
+  width: 330px;
+  background-color: #aa3bff;
+  padding: 15px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  color: black
+}
+
 header {
   height: 40px;
-  width: 80%;
+  width: 100%;
   background-color: rgb(220, 158, 227);
-  margin-left: 10%;
+  /* margin-left: 10%; */
   border-radius: 50px;
 }
 
@@ -183,3 +193,59 @@ ul {
 a{
   text-decoration: none;
 }
+
+.register_page {
+  min-height: calc(100vh - 40px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 16px;
+  box-sizing: border-box;
+}
+
+.register_card {
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
+  background: rgb(220, 158, 227);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  box-sizing: border-box;
+}
+
+.register_card h1 {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.register_card form p {
+  margin: 12px 0 6px;
+  font-weight: 600;
+}
+
+.register_card input {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+
+.register_card button {
+  width: 100%;
+  padding: 11px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 6px;
+  background: #6b2d91;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.register_card button:hover {
+  background: #51216f;
+} 

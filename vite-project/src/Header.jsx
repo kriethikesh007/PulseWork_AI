@@ -8,6 +8,7 @@ function Header() {
           <Link to="/home"><li>Home</li></Link>
           <Link to="/products"><li>Products</li></Link>
           <Link to="/recipes"><li>Recipe</li></Link>
+          <Link to="/gallery"><li>Gallery</li></Link>
           <Link to="/register"><li>Register</li></Link>
         </ul>
       </header>
