@@ -66,7 +66,6 @@ function Register() {
                                 {errors.pwd.message}
                             </p>
                         )}
-                        <br></br>
                         <button type='submit'>Submit</button>
                     </form>
                 </div>

@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom"
 import Register from './Register';
 import Gallery from './Gallery';
 import Login from './Login';
+import Photos from './Photos';
 function App() {
   return (
     <>
@@ -20,6 +21,7 @@ function App() {
           <Route path="/register" element={<Register/>}/>
           <Route path="/gallery" element={<Gallery/>}/>
           <Route path="/login" element={<Login/>}/>
+          <Route path="/photos" element={<Photos/>}/>
         </Routes>
       </BrowserRouter>
       {/* <Recipe/>

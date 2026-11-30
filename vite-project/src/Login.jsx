@@ -18,15 +18,17 @@ function Login() {
     } = useForm({
         resolver: zodResolver(schema)
     })
+
     function loginUser(data) {
         console.log(data);
         alert("User Logined Sucessfully")
     }
+
     return (
         <>
             <div className='login_page'>
                 <div className="login_card">
-                    <form>
+                    <form onSubmit={handleSubmit(loginUser)}>
                         <h1>Login</h1>
 
                         <p>Email :</p>
@@ -40,12 +42,14 @@ function Login() {
 
                         <p>Password :</p>
                         <input type="password" placeholder='Enter Password' {...register("pwd")} />
+
                         {errors.pwd && (
                             <p style={{ color: "red" }}>
                                 {errors.pwd.message}
                             </p>
                         )}
-                        <br></br>
+
+
                         <button type='submit'>Submit</button>
                     </form>
                 </div>
