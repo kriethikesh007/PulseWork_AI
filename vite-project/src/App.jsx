@@ -6,6 +6,7 @@ import Recipe from './Recipe';
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 import Register from './Register';
 import Gallery from './Gallery';
+import Login from './Login';
 function App() {
   return (
     <>
@@ -18,6 +19,7 @@ function App() {
           <Route path="/products" element={<Products />} />
           <Route path="/register" element={<Register/>}/>
           <Route path="/gallery" element={<Gallery/>}/>
+          <Route path="/login" element={<Login/>}/>
         </Routes>
       </BrowserRouter>
       {/* <Recipe/>
