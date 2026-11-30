@@ -8,6 +8,7 @@ import Register from './Register';
 import Gallery from './Gallery';
 import Login from './Login';
 import Photos from './Photos';
+import Card from './Card';
 function App() {
   return (
     <>
@@ -18,10 +19,11 @@ function App() {
           <Route path='/home' element={<Home />} />
           <Route path="/recipes" element={<Recipe />} />
           <Route path="/products" element={<Products />} />
-          <Route path="/register" element={<Register/>}/>
-          <Route path="/gallery" element={<Gallery/>}/>
-          <Route path="/login" element={<Login/>}/>
-          <Route path="/photos" element={<Photos/>}/>
+          <Route path="/register" element={<Register />} />
+          <Route path="/gallery" element={<Gallery />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/photos" element={<Photos />} />
+          <Route path="/cards" element={<Card />} />
         </Routes>
       </BrowserRouter>
       {/* <Recipe/>

@@ -1,19 +1,33 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
+import PillNav from './PillNav';
 function Header() {
   return (
-    <>
-      <header>
-        <ul>
-          <Link to="/home"><li>Home</li></Link>
-          <Link to="/products"><li>Products</li></Link>
-          <Link to="/recipes"><li>Recipe</li></Link>
-          <Link to="/gallery"><li>Gallery</li></Link>
-          <Link to="/register"><li>Register</li></Link>
-          <Link to="/login"><li>Login</li></Link>
-        </ul>
-      </header>
-    </>
+    <header className="site-header">
+      <PillNav
+        logo={"https://png.pngtree.com/recommend-works/png-clipart/20250321/ourmid/pngtree-green-check-mark-icon-png-image_15808519.png"}
+        logoAlt="Company"
+        items={[
+          { label: 'Home', href: '/home' },
+          { label: 'Products', href: '/products' },
+          { label: 'Recipes', href: '/recipes' },
+          { label: 'Gallery', href: '/gallery' },
+          { label: 'Photo', href: '/photos' },
+          { label: 'Cards', href: '/cards' },
+          { label: 'Register', href: '/register' },
+          { label: 'Login', href: '/login' }
+        ]}
+        activeHref="/"
+        itemStyle="pill"
+        hoverEffect="fill"
+        indicator="dot"
+        layout="split"
+        surface="glass"
+        size="md"
+        bounce={0.3}
+        stretch={0.5}
+        collapse="auto"
+        intro
+      />
+    </header>
   )
 }
 
