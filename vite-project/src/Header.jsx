@@ -3,7 +3,7 @@ function Header() {
   return (
     <header className="site-header">
       <PillNav
-        logo={"https://png.pngtree.com/recommend-works/png-clipart/20250321/ourmid/pngtree-green-check-mark-icon-png-image_15808519.png"}
+        logo={"/app-development.png"}
         logoAlt="Company"
         items={[
           { label: 'Home', href: '/home' },

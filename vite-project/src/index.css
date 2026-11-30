@@ -119,18 +119,19 @@ code {
 }
 
 body {
-background: #fccaca;
-background: linear-gradient(90deg, rgba(252, 202, 202, 1) 0%, rgba(212, 163, 163, 1) 19%, rgba(0, 212, 255, 1) 100%);
+background: #020024;
+background: linear-gradient(90deg, rgba(2, 0, 36, 1) 0%, rgba(9, 9, 121, 1) 35%, rgba(0, 85, 255, 1) 84%);
+color: #f0f6ff;
 }
 
 .food_box {
   height: 650px;
   width: 330px;
-  background-color: #aa3bff;
+  background-color: #e6f0ff;
   padding: 15px;
   box-sizing: border-box;
   border-radius: 10px;
-  color: black;
+  color: #020024;
 
 }
 
@@ -153,27 +154,27 @@ img {
 .pro_parent {
   height: 650px;
   width: 330px;
-  background-color: #aa3bff;
+  background-color: #e6f0ff;
   padding: 15px;
   box-sizing: border-box;
   border-radius: 10px;
-  color: black
+  color: #020024;
 }
 
 .gallery_parent {
   height: 300px;
   width: 330px;
-  background-color: #aa3bff;
+  background-color: #e6f0ff;
   padding: 15px;
   box-sizing: border-box;
   border-radius: 10px;
-  color: black
+  color: #020024;
 }
 
 header {
   height: 40px;
   width: 100%;
-  background-color: rgb(220, 158, 227);
+  background-color: rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   
 }
@@ -217,9 +218,10 @@ a{
   width: 100%;
   max-width: 420px;
   padding: 30px;
-  background: rgb(220, 158, 227);
+  background: #e6f0ff;
+  color: #020024;
   border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 24px rgba(2, 0, 36, 0.45);
   box-sizing: border-box;
 }
 
@@ -237,7 +239,9 @@ a{
   width: 100%;
   padding: 10px 12px;
   margin-bottom: 8px;
-  border: 1px solid #aaa;
+  border: 1px solid #7ea6e0;
+  background-color: #ffffff;
+  color: #020024;
   border-radius: 6px;
   box-sizing: border-box;
   font-size: 16px;
@@ -249,13 +253,13 @@ a{
   margin-top: 12px;
   border: none;
   border-radius: 6px;
-  background: #6b2d91;
-  color: white;
+  background: #090979;
+  color: #ffffff;
   font-size: 16px;
   font-weight: bold;
   cursor: pointer;
 }
 
 .register_card button:hover ,.login_card  button:hover {
-  background: #51216f;
+  background: #0055ff;
 } 

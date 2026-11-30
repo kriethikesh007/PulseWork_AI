@@ -11,13 +11,13 @@ function Home() {
           src="https://images.unsplash.com/photo-1737071371043-761e02b1ef95?q=80&w=1400&auto=format&fit=crop"
           pattern="floyd"
           pixelSize={2}
-          inkColor="#fccaca"
-          paperColor="#f4f1ea"
+          inkColor="#020024"
+          paperColor="#e6f0ff"
           revealRadius={200}
           softness={0.6}
           linger={1}
           fit="contain"
-          rimColor="#a78bfa"
+          rimColor="#38bdf8"
           palette="duotone"
           levels={2}
           contrast={1.15}

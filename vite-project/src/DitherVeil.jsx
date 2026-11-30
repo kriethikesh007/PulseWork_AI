@@ -358,13 +358,19 @@ void main() {
   float shown = mix(mask, 1.0 - mask, uReverse);
   float order = bayer(cell.yx);
   float low = order * (1.0 - uRim);
-  color = mix(color, uRimColor, step(low, shown) * step(0.001, uRim));
-  color = mix(color, photo, step(low + uRim, shown));
+  float rimHit = step(low, shown) * step(0.001, uRim);
+  float photoHit = step(low + uRim, shown);
+  color = mix(color, uRimColor, rimHit);
+  color = mix(color, photo, photoHit);
 
   vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
   float spread = length((cellUv - 0.5) * aspect) / length(aspect * 0.5);
   float appear = step(spread * 0.72 + bayer(cell + vec2(3.0, 5.0)) * 0.28, uIntro * 1.001);
-  fragColor = vec4(mix(uInk, color, appear), 1.0);
+  float ditherAlpha = max(framed, uKey) * max(max(level.r, level.g), level.b);
+  float photoAlpha = within(photoUv) * (1.0 - plain);
+  float contentAlpha = max(ditherAlpha, max(rimHit * framed, photoHit * photoAlpha));
+  float alpha = appear * clamp(contentAlpha, 0.0, 1.0);
+  fragColor = vec4(mix(uInk, color, appear) * alpha, alpha);
 }
 `;
 
@@ -422,7 +428,7 @@ const DitherVeil = ({
     if (!container) return undefined;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: false, antialias: false });
+    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: true, antialias: false });
     const gl = renderer.gl;
     const canvas = gl.canvas;
     canvas.style.display = 'block';

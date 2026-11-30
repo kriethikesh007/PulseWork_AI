@@ -12,7 +12,7 @@ function Card() {
                         image: user.image,
                         title: `${user.firstName} ${user.lastName}`,
                         subtitle: user.company.title    ,
-                        accent: '#ff0d00'
+                        accent: '#38bdf8'
                     };
                 });
                 console.log(val);

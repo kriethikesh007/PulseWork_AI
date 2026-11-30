@@ -40,7 +40,7 @@ function Register() {
                         <p>Name :</p>
                         <input type="text" placeholder='Enter Name' {...register("name")} />
                         {errors.name && (
-                            <p style={{ color: "red" }}>
+                            <p style={{ color: "#c81e1e" }}>
                                 {errors.name.message}
                             </p>
                         )}
@@ -48,21 +48,21 @@ function Register() {
                         <input type="email" placeholder='Enter Email' {...register("email")} />
 
                         {errors.email && (
-                            <p style={{ color: "red" }}>
+                            <p style={{ color: "#c81e1e" }}>
                                 {errors.email.message}
                             </p>
                         )}
                         <p>DOB:</p>
                         <input type="date" {...register("DOB")} />
                         {errors.DOB && (
-                            <p style={{ color: "red" }}>
+                            <p style={{ color: "#c81e1e" }}>
                                 {errors.DOB.message}
                             </p>
                         )}
                         <p>Password :</p>
                         <input type="password" placeholder='Enter Password' {...register("pwd")} />
                         {errors.pwd && (
-                            <p style={{ color: "red" }}>
+                            <p style={{ color: "#c81e1e" }}>
                                 {errors.pwd.message}
                             </p>
                         )}

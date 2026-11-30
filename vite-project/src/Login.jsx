@@ -35,7 +35,7 @@ function Login() {
                         <input type="email" placeholder='Enter Email' {...register("email")} />
 
                         {errors.email && (
-                            <p style={{ color: "red" }}>
+                            <p style={{ color: "#c81e1e" }}>
                                 {errors.email.message}
                             </p>
                         )}
@@ -44,7 +44,7 @@ function Login() {
                         <input type="password" placeholder='Enter Password' {...register("pwd")} />
 
                         {errors.pwd && (
-                            <p style={{ color: "red" }}>
+                            <p style={{ color: "#c81e1e" }}>
                                 {errors.pwd.message}
                             </p>
                         )}

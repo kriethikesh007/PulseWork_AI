@@ -45,7 +45,7 @@ function Photos() {
               lift={64}
               fade={0.6}
               dim={0.55}
-              overlayColor="#060010"
+              overlayColor="#020024"
               radius={14}
               roll={0}
               pauseOnHover={false}
