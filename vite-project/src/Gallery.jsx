@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 function Gallery() {
     let [imgs, setImages] = useState([])
     useEffect(() => {
-        fetch("https://jsonplaceholder.typicode.com/photos?_limit=1")
+        fetch("https://jsonplaceholder.typicode.com/photos?_limit=100")
             .then((data) => {
                 return data.json();
             })

@@ -24,13 +24,13 @@ function Card() {
     }, [])
     return (
         <>
-            <ChromaGrid items={items} columns={3} radius={260}
+            <ChromaGrid items={items} columns={5} radius={260}
                 reveal="spotlight"
     
                 minCardWidth={180}
-                gap={12}
+                gap={15}
 
-                aspectRatio="3 / 2"
+                aspectRatio="3/ 2"
                 cardRadius={22}
                 showInfo
                 frame={false}
