@@ -22,21 +22,6 @@ function Card() {
                 console.log(err);
             })
     }, [])
-    // const items = [
-    //     {
-    //         image: '/photos/field.jpg',
-    //         title: 'Canola Field',
-    //         subtitle: 'Midday',
-    //         accent: '#ffd23f'
-    //     },
-    //     {
-    //         image: '/photos/pier.jpg',
-    //         title: 'The Pier',
-    //         subtitle: 'Clear sky',
-    //         accent: '#3fb8ff',
-    //         url: 'https://example.com'
-    //     }
-    // ];
     return (
         <>
             <ChromaGrid items={items} columns={3} radius={260}

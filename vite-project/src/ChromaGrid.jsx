@@ -93,7 +93,7 @@ const falloffStops = softness => {
 
 export const ChromaGrid = ({
   items,
-  columns = 3,
+  columns = 3 ,
   minCardWidth = 180,
   gap = 12,
   radius = 260,

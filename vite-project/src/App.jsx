@@ -9,14 +9,15 @@ import Gallery from './Gallery';
 import Login from './Login';
 import Photos from './Photos';
 import Card from './Card';
+import BG from './BG';
 function App() {
   return (
     <>
+      <BG />
       <BrowserRouter>
         <Header />
         <Routes>
-          {/* <Route path="/header" element={<Header />} /> */}
-          <Route path='/home' element={<Home />} />
+          <Route path='/' element={<Home />} />
           <Route path="/recipes" element={<Recipe />} />
           <Route path="/products" element={<Products />} />
           <Route path="/register" element={<Register />} />
@@ -26,8 +27,6 @@ function App() {
           <Route path="/cards" element={<Card />} />
         </Routes>
       </BrowserRouter>
-      {/* <Recipe/>
-    <Products/> */}
     </>
   )
 }

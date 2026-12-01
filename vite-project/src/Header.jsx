@@ -6,7 +6,7 @@ function Header() {
         logo={"/app-development.png"}
         logoAlt="Company"
         items={[
-          { label: 'Home', href: '/home' },
+          { label: 'Home', href: '/' },
           { label: 'Products', href: '/products' },
           { label: 'Recipes', href: '/recipes' },
           { label: 'Gallery', href: '/gallery' },
