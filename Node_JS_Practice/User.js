@@ -1,5 +1,6 @@
-const express = require("express")
-const mongoose = require("mongoose")
+const express = require("express");
+const mongoose = require("mongoose");
+const bcrypt = require("bcrypt");
 
 const app = express();
 app.use(express.json());
@@ -59,10 +60,18 @@ app.get("/user/:id", (req, res) => {
 })
 
 app.post("/user", (req, res) => {
-    let body = req.body;
-    userModel.create(body)
-        .then(() => res.send("User created"))
-        .catch((error) => console.log(error))
+    let user_detail = req.body;
+    bcrypt.hash(user_detail.password, 10, (error, hashed_pwd) => {
+        if (!error) {
+            user_detail.password = hashed_pwd;
+            userModel.create(user_detail)
+                .then(() => res.send("User created"))
+                .catch((error) => console.log(error))
+        }
+
+    })
+
+
 })
 
 app.patch("/user/:id", (req, res) => {
