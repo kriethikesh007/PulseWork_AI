@@ -1,9 +1,26 @@
 const fs = require('fs')
 const http = require('http');
+const url = require("url");
 
 http.createServer((req, res) => {
-
-    if (req.url == "/products" && req.method === 'GET') {
+    //console.log(url.parse(req.url,true));
+    let parsedURL = (url.parse(req.url, true));
+    let id = parsedURL.query.id;
+    console.log(id);
+    if (parsedURL.pathname == "/products" && req.method === 'GET' && id != undefined) {
+        let products = fs.readFileSync("products.json", "utf-8");
+        let aob = JSON.parse(products);
+        let found = aob.find((e) => {
+            return e.id == id;
+        })
+        if(found){
+            res.end(JSON.stringify(found));
+        }
+        else{
+            res.end("product not found")
+        }
+    }
+    else if (parsedURL.pathname == "/products" && req.method == 'GET') {
         res.end(fs.readFileSync("products.json", "utf-8"))
     }
     else if (req.url == "/products" && req.method === 'POST') {
