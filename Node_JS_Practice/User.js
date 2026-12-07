@@ -109,6 +109,7 @@ app.post("/login", (req, res) => {
 })
 app.post("/user", middleware, (req, res) => {
     let user_detail = req.body;
+    
     bcrypt.hash(user_detail.password, 10, (error, hp) => {
         if (!error) {
             user_detail.password = hp;
