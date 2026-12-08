@@ -3,15 +3,50 @@ const express = require("express");
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const helmet = require("helmet");
+const limiter = require("express-rate-limit");
 const userModel = require("./Schema/userSchema");
 const foodModel = require("./Schema/foodSchema");
+const trackModel = require("./Schema/trackSchema");
+require("dotenv").config();
 
 //Create an Server
 const app = express();
 app.use(express.json());
+app.use(middleware);
+app.use(helmet());
+
+const rateLimiter = limiter.rateLimit({
+    windowMs: 5 * 60 * 1000,
+    limit: 5,
+    message: "Too many requests"
+})
+
+app.use("/login", rateLimiter);
+app.use("/register", rateLimiter);
+
+//Middleware function
+function middleware(req, res, next) {
+    let auth = req.headers.authorization;
+    if (!auth) {
+        res.status(401).send({ "message": "not auth" })
+    } else {
+        let token = auth.split(" ")[1];
+        if (!token) {
+            res.status(401).send({ "Message": "Invlid Authorization" });
+        } else {
+            jwt.verify(token, process.env.secret_key, (error, success) => {
+                if (success)
+                    next();
+                else
+                    res.status(401).send({ "Message": "Invlid Token" })
+            })
+        }
+    }
+}
 
 //Register Endpoints
-app.post("/register", async (req, res) => {
+app.post("/register", rateLimiter, async (req, res) => {
     let user_cred = req.body;
     try {
         bcrypt.hash(user_cred.password, 10, async (error, hp) => {
@@ -34,7 +69,7 @@ app.post("/register", async (req, res) => {
 })
 
 // Login Endpoint
-app.post("/login", async (req, res) => {
+app.post("/login", rateLimiter, async (req, res) => {
     let user_cred = req.body;
     try {
         let data = await userModel.findOne({ email: user_cred.email });
@@ -44,7 +79,7 @@ app.post("/login", async (req, res) => {
                     return res.status(500).send(error);
                 }
                 if (success) {
-                    jwt.sign(user_cred.email, "Tiger&Lion", (error, token) => {
+                    jwt.sign(user_cred.email, process.env.secret_key, (error, token) => {
                         if (error) {
                             return res.status(500).send(error);
                         }
@@ -69,7 +104,7 @@ app.post("/login", async (req, res) => {
 });
 
 //Food Endpoint
-app.get("/foods", async (req, res) => {
+app.get("/foods", middleware, async (req, res) => {
     try {
         let data = await foodModel.find()
         res.send(data);
@@ -79,8 +114,67 @@ app.get("/foods", async (req, res) => {
     }
 })
 
+//Searching an product
+app.get("/foods/:name", middleware, async (req, res) => {
+    let userFood = req.params.name;
+    try {
+        let data = await foodModel.find({ name: { $regex: userFood, $options: 'i' } })
+        if (data) {
+            res.status(201).send(data);
+        } else {
+            res.status(404).send("Data not found");
+        }
+    }
+    catch (error) {
+        res.status(500).send("Server failed to load");
+    }
+})
+
+//Adding food data into track
+app.post("/addfoodtrack", middleware, async (req, res) => {
+    let user_data = req.body;
+    try {
+        let data = await trackModel.create(user_data);
+        res.status(201).send({ "Message": "Food item added to your Track" })
+    }
+    catch (error) {
+        res.status(500).send({ "Message": "Failed to add" });
+        console.log(error);
+    }
+})
+
+//Tracking my food
+app.get("/mytracks/:id", middleware, async (req, res) => {
+    let user_id = req.params.id;
+    try {
+        let data = await trackModel.find({ userId: user_id })
+        res.status(201).send(data);
+    }
+    catch (error) {
+        res.status(500).send({ "Message": "Failed to Find data" });
+        console.log(error);
+    }
+})
+
+//Tracking food at an date
+app.get("/mytracks/:id/:date", middleware, async (req, res) => {
+    let user_date = new Date(req.params.date);
+    let stringDate = user_date.getDate() + "/" + (user_date.getMonth() + 1) + "/" + user_date.getFullYear();
+    let id = req.params.id;
+
+    try {
+        let data = await trackModel.find({ userId: id, date: stringDate }).populate("userId")
+        res.status(201).send(data);
+    }
+
+    catch (error) {
+        res.status(500).send({ "Message": "Failed to Find data" });
+        console.log(error);
+    }
+})
+
 //Connect mongoDB
-mongoose.connect("mongodb://localhost:27017/Nutrify")
+mongoose.connect(process.env.MONGO_URL)
     .then(() => {
         console.log("Connected to DB");
     })
@@ -89,6 +183,6 @@ mongoose.connect("mongodb://localhost:27017/Nutrify")
     })
 
 //Assigning the port
-app.listen(3000, () => {
+app.listen(process.env.port, () => {
     console.log("Server is running on port 3000");
 })

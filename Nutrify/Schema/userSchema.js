@@ -37,6 +37,6 @@ let userSchema = mongoose.Schema({
     }
 }, { timestamps: true });
 
-let userModel = mongoose.model("Users",userSchema);
+let userModel = mongoose.model("users",userSchema);
 
 module.exports = userModel;
