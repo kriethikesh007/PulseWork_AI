@@ -8,17 +8,18 @@ const limiter = require("express-rate-limit");
 const userModel = require("./Schema/userSchema");
 const foodModel = require("./Schema/foodSchema");
 const trackModel = require("./Schema/trackSchema");
+const cors = require("cors");
 require("dotenv").config();
 
 //Create an Server
 const app = express();
 app.use(express.json());
-app.use(middleware);
 app.use(helmet());
+app.use(cors());
 
 const rateLimiter = limiter.rateLimit({
     windowMs: 5 * 60 * 1000,
-    limit: 5,
+    limit: 500,
     message: "Too many requests"
 })
 
@@ -36,12 +37,26 @@ function middleware(req, res, next) {
             res.status(401).send({ "Message": "Invlid Authorization" });
         } else {
             jwt.verify(token, process.env.secret_key, (error, success) => {
-                if (success)
+                if (success) {
+                    req.user = success;
+                    console.log(success);
                     next();
-                else
+                }
+                else {
                     res.status(401).send({ "Message": "Invlid Token" })
+                }
             })
         }
+    }
+}
+
+//Auth middleware
+function AuthMiddleware(req, res, next) {
+    if (req.user.role != "admin") {
+        res.status(401).send("Only admins are allowed");
+    }
+    else {
+        next();
     }
 }
 
@@ -79,7 +94,7 @@ app.post("/login", rateLimiter, async (req, res) => {
                     return res.status(500).send(error);
                 }
                 if (success) {
-                    jwt.sign(user_cred.email, process.env.secret_key, (error, token) => {
+                    jwt.sign({ id: data._id, role: data.role, email: data.email }, process.env.secret_key, (error, token) => {
                         if (error) {
                             return res.status(500).send(error);
                         }
@@ -103,6 +118,36 @@ app.post("/login", rateLimiter, async (req, res) => {
     }
 });
 
+//Add new foods by admin
+app.post("/add_food", middleware, AuthMiddleware, async (req, res) => {
+    let food_data = req.body;
+    try {
+        let data = await foodModel.create(food_data)
+            .then(() => {
+                res.status(201).send("Food created");
+            })
+            .catch((error) => {
+                console.log(error);
+            })
+    }
+    catch (error) {
+        console.log(error);
+        res.status(404).send({ message: "Cannot add an dish" });
+    }
+})
+
+//Users Endpoint
+app.get("/users", middleware, AuthMiddleware, async (req, res) => {
+    try {
+        let data = await userModel.find()
+        res.status(200).send(data);
+    }
+    catch (error) {
+        console.log(error);
+        res.status(500).send("Server failed to load");
+    }
+})
+
 //Food Endpoint
 app.get("/foods", middleware, async (req, res) => {
     try {
@@ -111,6 +156,7 @@ app.get("/foods", middleware, async (req, res) => {
     }
     catch (error) {
         console.log(error);
+        res.status(500).send("Server failed to load");
     }
 })
 
@@ -172,6 +218,8 @@ app.get("/mytracks/:id/:date", middleware, async (req, res) => {
         console.log(error);
     }
 })
+
+
 
 //Connect mongoDB
 mongoose.connect(process.env.MONGO_URL)

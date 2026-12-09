@@ -1,0 +1,39 @@
+.register-card__form-pane {
+  padding: 30px 40px 22px;
+}
+
+.register-form-wrapper {
+  width: 100%;
+  max-width: 390px;
+  margin: 18px auto;
+  transform-style: preserve-3d;
+}
+
+.register-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 12px;
+  transform-style: preserve-3d;
+}
+
+.register-row--three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.register-card .login-field__toggle {
+  width: auto;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .register-row,
+  .register-row--three {
+    grid-template-columns: 1fr;
+  }
+
+  .register-card__form-pane {
+    padding: 24px 20px 18px;
+  }
+}

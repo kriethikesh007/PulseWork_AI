@@ -1,0 +1,374 @@
+.nutrition-stage {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.nutrition-visual {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 540px;
+  border-radius: 14px;
+  background-color: #264333;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  box-sizing: border-box;
+  transform-style: preserve-3d;
+  transform: translateZ(18px);
+  box-shadow:
+    0 24px 44px rgba(17, 38, 27, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.nutrition-visual__media-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  transform: translateZ(0px);
+}
+
+.nutrition-visual__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.07) translate3d(calc(var(--px, 0px) * -0.45), calc(var(--py, 0px) * -0.45), 0);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nutrition-visual__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(19, 41, 29, 0.36) 0%,
+    rgba(19, 41, 29, 0.08) 42%,
+    rgba(14, 32, 22, 0.76) 100%
+  );
+  pointer-events: none;
+}
+
+/* 3D Glossy Nutrient Spheres */
+.nutrition-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.nutrition-orb--lime {
+  width: 54px;
+  height: 54px;
+  top: 22%;
+  right: 12%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    #f6ffd9 0%,
+    #b5e48c 32%,
+    #52b788 72%,
+    #1b4332 100%
+  );
+  box-shadow:
+    0 18px 28px rgba(13, 33, 22, 0.36),
+    inset -4px -6px 12px rgba(17, 46, 32, 0.45);
+  transform: translateZ(48px);
+  animation: orbFloatA 6s ease-in-out infinite;
+}
+
+.nutrition-orb--sage {
+  width: 34px;
+  height: 34px;
+  top: 42%;
+  left: 9%;
+  background: radial-gradient(
+    circle at 30% 28%,
+    #ffffff 0%,
+    #cfe8d5 34%,
+    #52796f 78%,
+    #1f3a2e 100%
+  );
+  box-shadow:
+    0 14px 22px rgba(13, 33, 22, 0.34),
+    inset -3px -5px 8px rgba(17, 46, 32, 0.45);
+  transform: translateZ(36px);
+  animation: orbFloatB 7.2s ease-in-out infinite;
+}
+
+.nutrition-orb--citrus {
+  width: 26px;
+  height: 26px;
+  top: 15%;
+  right: 26%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    #fff9db 0%,
+    #f3d37a 40%,
+    #c99738 82%,
+    #704e10 100%
+  );
+  box-shadow:
+    0 12px 18px rgba(13, 33, 22, 0.32),
+    inset -2px -4px 7px rgba(84, 56, 8, 0.42);
+  transform: translateZ(62px);
+  animation: orbFloatC 5.4s ease-in-out infinite;
+}
+
+@keyframes orbFloatA {
+  0%,
+  100% {
+    transform: translateZ(48px) translateY(0px);
+  }
+  50% {
+    transform: translateZ(60px) translateY(-10px);
+  }
+}
+
+@keyframes orbFloatB {
+  0%,
+  100% {
+    transform: translateZ(36px) translateY(0px);
+  }
+  50% {
+    transform: translateZ(48px) translateY(8px);
+  }
+}
+
+@keyframes orbFloatC {
+  0%,
+  100% {
+    transform: translateZ(62px) translateY(0px);
+  }
+  50% {
+    transform: translateZ(74px) translateY(-7px);
+  }
+}
+
+.nutrition-visual__badge {
+  position: relative;
+  z-index: 3;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(252, 251, 247, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #1b4332;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transform: translateZ(40px);
+  box-shadow:
+    0 12px 24px rgba(14, 31, 22, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.nutrition-visual__badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #52b788;
+  box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.25);
+}
+
+.nutrition-visual__cards {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+  transform-style: preserve-3d;
+}
+
+.nutrition-card {
+  background: rgba(252, 251, 247, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow:
+    0 20px 36px rgba(12, 28, 20, 0.28),
+    0 3px 0 rgba(212, 223, 215, 0.85);
+  color: #1d2420;
+  transform: translateZ(52px);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: cardFloatUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nutrition-card--macros {
+  transform: translateZ(64px);
+  animation-delay: 0.1s;
+}
+
+@keyframes cardFloatUp {
+  from {
+    opacity: 0;
+    transform: translateZ(20px) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateZ(52px) translateY(0);
+  }
+}
+
+.nutrition-card--calories {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nutrition-card__ring-wrap {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nutrition-card__ring {
+  width: 54px;
+  height: 54px;
+  transform: rotate(-90deg);
+}
+
+.nutrition-card__ring-track {
+  fill: none;
+  stroke: #dce7df;
+  stroke-width: 5.5;
+}
+
+.nutrition-card__ring-fill {
+  fill: none;
+  stroke: #1b4332;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-dasharray: 138.23;
+  stroke-dashoffset: 36;
+}
+
+.nutrition-card__ring-pct {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 700;
+  color: #1b4332;
+}
+
+.nutrition-card__info {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  min-width: 0;
+}
+
+.nutrition-card__eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #52635a;
+}
+
+.nutrition-card__value {
+  font-size: 17px;
+  font-weight: 700;
+  color: #16261e;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+.nutrition-card__meta {
+  font-size: 11px;
+  color: #52796f;
+  margin-top: 2px;
+}
+
+.nutrition-card--macros {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nutrition-card__macros-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.nutrition-card__pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e4f2d0;
+  color: #1b4332;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.macro-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.macro-row__labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 500;
+  color: #2f3b35;
+}
+
+.macro-row__bar {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #e2e9e4;
+  overflow: hidden;
+}
+
+.macro-row__fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.macro-row__fill--protein {
+  width: 78%;
+  background: #1b4332;
+}
+
+.macro-row__fill--carbs {
+  width: 66%;
+  background: #679c78;
+}
+
+.macro-row__fill--fats {
+  width: 54%;
+  background: #d4a74a;
+}
+
+@media (max-width: 1020px) {
+  .nutrition-visual__cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nutrition-visual,
+  .nutrition-visual__photo,
+  .nutrition-card,
+  .nutrition-orb {
+    transition: none;
+    animation: none;
+    transform: none;
+  }
+}

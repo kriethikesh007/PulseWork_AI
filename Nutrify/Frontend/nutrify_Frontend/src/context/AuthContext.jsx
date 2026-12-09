@@ -1,0 +1,46 @@
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import {
+  clearStoredToken,
+  decodeTokenUser,
+  getStoredToken,
+} from '../services/authService';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [token, setToken] = useState(() => getStoredToken());
+
+  const user = useMemo(() => decodeTokenUser(token), [token]);
+  const isAuthenticated = Boolean(token && user);
+
+  const setSessionToken = useCallback((newToken) => {
+    setToken(newToken);
+  }, []);
+
+  const logout = useCallback(() => {
+    clearStoredToken();
+    setToken(null);
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      token,
+      user,
+      isAuthenticated,
+      setSessionToken,
+      logout,
+    }),
+    [token, user, isAuthenticated, setSessionToken, logout]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+}
