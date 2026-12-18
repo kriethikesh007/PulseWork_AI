@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useToast } from '../context/ToastContext';
 import { addFood } from '../services/foodService';
 import './FoodDetailModal.css';
 import './AddFoodModal.css';
@@ -43,9 +44,20 @@ const NUMERIC_FIELDS = [
 ];
 
 function AddFoodModal({ onClose, onCreated }) {
+  const { showToast } = useToast();
   const [form, setForm] = useState(INITIAL_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const handleChange = (field) => (event) => {
     setForm((prev) => ({ ...prev, [field]: event.target.value }));
@@ -93,6 +105,7 @@ function AddFoodModal({ onClose, onCreated }) {
     try {
       const res = await addFood(payload);
       setFeedback({ type: 'success', message: res.message });
+      showToast(`${payload.name} added to food catalog`);
       if (onCreated) onCreated();
       setForm(INITIAL_FORM);
     } catch (error) {

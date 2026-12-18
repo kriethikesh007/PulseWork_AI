@@ -1,12 +1,42 @@
 import { apiRequest } from './apiClient';
 
+const CACHE_TTL_MS = 2 * 60 * 1000;
+let cachedFoods = null;
+let cacheTimestamp = 0;
+let inFlightPromise = null;
+
+export function invalidateFoodsCache() {
+  cachedFoods = null;
+  cacheTimestamp = 0;
+}
+
 /**
  * GET /foods
- * Returns all food documents in the database.
+ * Returns all food documents in the database, using a short-lived in-memory
+ * cache and request deduplication so repeated navigation is instantaneous.
  */
-export async function getAllFoods() {
-  const data = await apiRequest('/foods', { method: 'GET' });
-  return Array.isArray(data) ? data : [];
+export async function getAllFoods({ forceRefresh = false } = {}) {
+  const now = Date.now();
+  if (!forceRefresh && cachedFoods && now - cacheTimestamp < CACHE_TTL_MS) {
+    return cachedFoods;
+  }
+
+  if (!forceRefresh && inFlightPromise) {
+    return inFlightPromise;
+  }
+
+  inFlightPromise = apiRequest('/foods', { method: 'GET' })
+    .then((data) => {
+      const list = Array.isArray(data) ? data : [];
+      cachedFoods = list;
+      cacheTimestamp = Date.now();
+      return list;
+    })
+    .finally(() => {
+      inFlightPromise = null;
+    });
+
+  return inFlightPromise;
 }
 
 /**
@@ -32,6 +62,8 @@ export async function addFood(foodPayload) {
     method: 'POST',
     body: foodPayload,
   });
+
+  invalidateFoodsCache();
 
   return {
     message:

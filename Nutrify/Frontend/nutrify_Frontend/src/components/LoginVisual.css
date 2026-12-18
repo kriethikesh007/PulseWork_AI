@@ -36,8 +36,6 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  transform: scale(1.07) translate3d(calc(var(--px, 0px) * -0.45), calc(var(--py, 0px) * -0.45), 0);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nutrition-visual__scrim {
@@ -156,14 +154,12 @@
   gap: 8px;
   padding: 7px 13px;
   border-radius: 999px;
-  background: rgba(252, 251, 247, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(252, 251, 247, 0.96);
   color: #1b4332;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.01em;
-  transform: translateZ(40px);
+  transform: translateZ(38px);
   box-shadow:
     0 12px 24px rgba(14, 31, 22, 0.22),
     inset 0 1px 0 rgba(255, 255, 255, 0.85);
@@ -188,19 +184,16 @@
 }
 
 .nutrition-card {
-  background: rgba(252, 251, 247, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(252, 251, 247, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.78);
   border-radius: 12px;
   padding: 14px;
   box-shadow:
-    0 20px 36px rgba(12, 28, 20, 0.28),
+    0 18px 32px rgba(12, 28, 20, 0.24),
     0 3px 0 rgba(212, 223, 215, 0.85);
   color: #1d2420;
-  transform: translateZ(52px);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: cardFloatUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform: translateZ(48px);
+  animation: cardFloatUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .nutrition-card--macros {

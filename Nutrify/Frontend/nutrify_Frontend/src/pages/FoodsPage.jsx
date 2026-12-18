@@ -1,12 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import AddFoodModal from '../components/AddFoodModal';
 import FoodDetailModal from '../components/FoodDetailModal';
 import { useAuth } from '../context/AuthContext';
-import { getAllFoods, searchFoodsByName } from '../services/foodService';
+import {
+  getAllFoods,
+  invalidateFoodsCache,
+  searchFoodsByName,
+} from '../services/foodService';
 import './AppPages.css';
 
-function FoodCard({ food, onSelect }) {
+const PAGE_SIZE = 18;
+
+const FoodCard = memo(function FoodCard({ food, onSelect }) {
   const [imgError, setImgError] = useState(false);
+  const isVeg = food.foodType === 'Vegetarian';
 
   return (
     <article className="food-card">
@@ -16,6 +23,8 @@ function FoodCard({ food, onSelect }) {
             src={food.image}
             alt={food.name}
             className="food-card__img"
+            loading="lazy"
+            decoding="async"
             onError={() => setImgError(true)}
           />
         ) : (
@@ -25,7 +34,7 @@ function FoodCard({ food, onSelect }) {
         )}
         <span
           className={`food-card__type${
-            food.foodType === 'Non-Vegetarian' ? ' food-card__type--nonveg' : ''
+            !isVeg ? ' food-card__type--nonveg' : ''
           }`}
         >
           {food.foodType}
@@ -33,28 +42,36 @@ function FoodCard({ food, onSelect }) {
       </div>
 
       <div className="food-card__body">
-        <span className="food-card__category">{food.category}</span>
-        <h2 className="food-card__title">{food.name}</h2>
-        <span className="food-card__serving">
-          Per {food.servingSize} {food.servingUnit}
-        </span>
+        <div className="food-card__top">
+          <div className="food-card__meta-row">
+            <span className="food-card__category">{food.category}</span>
+            {food.servingSize != null && food.servingUnit && (
+              <span className="food-card__serving">
+                Per {food.servingSize} {food.servingUnit}
+              </span>
+            )}
+          </div>
 
-        <div className="food-card__macros">
+          <div className="food-card__title-row">
+            <h2 className="food-card__title">{food.name}</h2>
+            <span className="food-card__cal-badge">
+              {food.calories} kcal
+            </span>
+          </div>
+        </div>
+
+        <div className="food-card__macros" aria-label="Macronutrients">
           <div className="food-card__macro">
-            <span>Cal</span>
-            <strong>{food.calories}</strong>
+            <span className="food-card__macro-label">Protein</span>
+            <strong className="food-card__macro-val">{food.protein} g</strong>
           </div>
           <div className="food-card__macro">
-            <span>Protein</span>
-            <strong>{food.protein}g</strong>
+            <span className="food-card__macro-label">Carbs</span>
+            <strong className="food-card__macro-val">{food.carbs} g</strong>
           </div>
           <div className="food-card__macro">
-            <span>Carbs</span>
-            <strong>{food.carbs}g</strong>
-          </div>
-          <div className="food-card__macro">
-            <span>Fats</span>
-            <strong>{food.fats}g</strong>
+            <span className="food-card__macro-label">Fat</span>
+            <strong className="food-card__macro-val">{food.fats} g</strong>
           </div>
         </div>
 
@@ -68,6 +85,24 @@ function FoodCard({ food, onSelect }) {
       </div>
     </article>
   );
+});
+
+function FoodsSkeletonGrid() {
+  return (
+    <div className="foods-grid" aria-label="Loading foods">
+      {Array.from({ length: 8 }, (_, index) => (
+        <div key={index} className="food-card food-card--skeleton" aria-hidden="true">
+          <div className="skeleton-box skeleton-box--media" />
+          <div className="food-card__body">
+            <div className="skeleton-box skeleton-box--sm" />
+            <div className="skeleton-box skeleton-box--title" />
+            <div className="skeleton-box skeleton-box--macros" />
+            <div className="skeleton-box skeleton-box--btn" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function FoodsPage() {
@@ -75,6 +110,8 @@ function FoodsPage() {
   const [foods, setFoods] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
+  const [sortBy, setSortBy] = useState('name-asc');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedFood, setSelectedFood] = useState(null);
@@ -82,9 +119,13 @@ function FoodsPage() {
 
   const [reloadTick, setReloadTick] = useState(0);
 
-  const loadAllFoods = useCallback(() => {
+  const loadAllFoods = useCallback((force = false) => {
+    if (force) {
+      invalidateFoodsCache();
+    }
     setIsLoading(true);
     setError('');
+    setVisibleCount(PAGE_SIZE);
     setReloadTick((t) => t + 1);
   }, []);
 
@@ -114,6 +155,7 @@ function FoodsPage() {
     event.preventDefault();
     setIsLoading(true);
     setError('');
+    setVisibleCount(PAGE_SIZE);
     try {
       const data = await searchFoodsByName(searchQuery);
       setFoods(data);
@@ -127,13 +169,40 @@ function FoodsPage() {
   const handleResetSearch = () => {
     setSearchQuery('');
     setTypeFilter('All');
-    loadAllFoods();
+    loadAllFoods(false);
+  };
+
+  const handleTypeFilter = (type) => {
+    setTypeFilter(type);
+    setVisibleCount(PAGE_SIZE);
   };
 
   const filteredFoods = useMemo(() => {
-    if (typeFilter === 'All') return foods;
-    return foods.filter((f) => f.foodType === typeFilter);
-  }, [foods, typeFilter]);
+    const base =
+      typeFilter === 'All'
+        ? foods
+        : foods.filter((f) => f.foodType === typeFilter);
+
+    const copy = [...base];
+    switch (sortBy) {
+      case 'cal-asc':
+        return copy.sort((a, b) => (a.calories || 0) - (b.calories || 0));
+      case 'cal-desc':
+        return copy.sort((a, b) => (b.calories || 0) - (a.calories || 0));
+      case 'protein-desc':
+        return copy.sort((a, b) => (b.protein || 0) - (a.protein || 0));
+      case 'name-asc':
+      default:
+        return copy.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    }
+  }, [foods, typeFilter, sortBy]);
+
+  const visibleFoods = useMemo(
+    () => filteredFoods.slice(0, visibleCount),
+    [filteredFoods, visibleCount]
+  );
+
+  const remainingCount = Math.max(0, filteredFoods.length - visibleFoods.length);
 
   return (
     <div>
@@ -164,7 +233,13 @@ function FoodsPage() {
             className="foods-search__input"
             placeholder="Search foods by name (e.g. Oats, Apple, Paneer)..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              setSearchQuery(val);
+              if (val === '') {
+                loadAllFoods(false);
+              }
+            }}
             aria-label="Search foods by name"
           />
           <button type="submit" className="page-btn">
@@ -189,24 +264,33 @@ function FoodsPage() {
               className={`filter-pill${
                 typeFilter === type ? ' filter-pill--active' : ''
               }`}
-              onClick={() => setTypeFilter(type)}
+              onClick={() => handleTypeFilter(type)}
             >
               {type}
             </button>
           ))}
         </div>
+
+        <select
+          className="foods-sort-select"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          aria-label="Sort foods"
+        >
+          <option value="name-asc">Sort: Name (A–Z)</option>
+          <option value="cal-asc">Sort: Calories (Low → High)</option>
+          <option value="cal-desc">Sort: Calories (High → Low)</option>
+          <option value="protein-desc">Sort: Protein (High → Low)</option>
+        </select>
       </div>
 
       {isLoading ? (
-        <div className="state-box">
-          <p className="state-box__title">Loading foods...</p>
-          <p className="state-box__desc">Retrieving food records from the Nutrify database.</p>
-        </div>
+        <FoodsSkeletonGrid />
       ) : error ? (
         <div className="state-box state-box--error" role="alert">
           <p className="state-box__title">Unable to load foods</p>
           <p className="state-box__desc">{error}</p>
-          <button type="button" className="page-btn" onClick={loadAllFoods}>
+          <button type="button" className="page-btn" onClick={() => loadAllFoods(true)}>
             Retry
           </button>
         </div>
@@ -225,15 +309,30 @@ function FoodsPage() {
           </button>
         </div>
       ) : (
-        <div className="foods-grid">
-          {filteredFoods.map((food) => (
-            <FoodCard key={food._id} food={food} onSelect={setSelectedFood} />
-          ))}
-        </div>
+        <>
+          <div className="foods-grid">
+            {visibleFoods.map((food) => (
+              <FoodCard key={food._id} food={food} onSelect={setSelectedFood} />
+            ))}
+          </div>
+
+          {remainingCount > 0 && (
+            <div className="foods-load-more">
+              <button
+                type="button"
+                className="page-btn page-btn--secondary"
+                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+              >
+                Show More ({remainingCount} remaining)
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       {selectedFood && (
         <FoodDetailModal
+          key={selectedFood._id}
           food={selectedFood}
           onClose={() => setSelectedFood(null)}
         />
@@ -242,7 +341,7 @@ function FoodsPage() {
       {showAddModal && (
         <AddFoodModal
           onClose={() => setShowAddModal(false)}
-          onCreated={loadAllFoods}
+          onCreated={() => loadAllFoods(true)}
         />
       )}
     </div>

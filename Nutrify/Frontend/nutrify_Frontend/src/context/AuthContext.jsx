@@ -1,4 +1,11 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {
   clearStoredToken,
   decodeTokenUser,
@@ -20,6 +27,18 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     clearStoredToken();
     setToken(null);
+  }, []);
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      clearStoredToken();
+      setToken(null);
+    };
+
+    window.addEventListener('nutrify:unauthorized', handleUnauthorized);
+    return () => {
+      window.removeEventListener('nutrify:unauthorized', handleUnauthorized);
+    };
   }, []);
 
   const value = useMemo(

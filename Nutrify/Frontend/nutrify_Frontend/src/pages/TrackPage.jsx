@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getAllFoods } from '../services/foodService';
 import {
@@ -9,6 +10,16 @@ import {
   summarizeTracks,
 } from '../services/trackService';
 import './AppPages.css';
+
+function shiftIsoDate(isoDate, deltaDays) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + deltaDays);
+  const ny = dt.getFullYear();
+  const nm = String(dt.getMonth() + 1).padStart(2, '0');
+  const nd = String(dt.getDate()).padStart(2, '0');
+  return `${ny}-${nm}-${nd}`;
+}
 
 function TrackPage() {
   const { user } = useAuth();
@@ -66,6 +77,12 @@ function TrackPage() {
     [tracks, foodMap]
   );
 
+  const handleDateChange = (newDate) => {
+    setIsLoading(true);
+    setError('');
+    setSelectedDate(newDate);
+  };
+
   return (
     <div>
       <div className="page-head">
@@ -82,31 +99,62 @@ function TrackPage() {
             <button
               type="button"
               className={`filter-pill${mode === 'date' ? ' filter-pill--active' : ''}`}
-              onClick={() => setMode('date')}
+              onClick={() => {
+                if (mode !== 'date') {
+                  setIsLoading(true);
+                  setError('');
+                  setMode('date');
+                }
+              }}
             >
               By Date
             </button>
             <button
               type="button"
               className={`filter-pill${mode === 'all' ? ' filter-pill--active' : ''}`}
-              onClick={() => setMode('all')}
+              onClick={() => {
+                if (mode !== 'all') {
+                  setIsLoading(true);
+                  setError('');
+                  setMode('all');
+                }
+              }}
             >
               All History
             </button>
           </div>
 
           {mode === 'date' && (
-            <input
-              type="date"
-              className="track-date-input"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              aria-label="Filter tracking records by date"
-            />
+            <div className="date-nav">
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => handleDateChange(shiftIsoDate(selectedDate, -1))}
+                aria-label="Previous day"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <input
+                type="date"
+                className="track-date-input"
+                value={selectedDate}
+                onChange={(e) => handleDateChange(e.target.value)}
+                aria-label="Filter tracking records by date"
+              />
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => handleDateChange(shiftIsoDate(selectedDate, 1))}
+                aria-label="Next day"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
           )}
 
           <Link to="/foods" className="page-btn">
-            + Log Food
+            <Plus size={16} aria-hidden="true" />
+            <span>Log Food</span>
           </Link>
         </div>
       </div>

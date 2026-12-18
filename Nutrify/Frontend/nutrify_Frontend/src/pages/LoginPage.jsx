@@ -92,6 +92,7 @@ function NutrifyMark() {
 
 function LoginPage() {
   const pageRef = useRef(null);
+  const rafRef = useRef(null);
   const navigate = useNavigate();
   const { setSessionToken } = useAuth();
 
@@ -105,27 +106,26 @@ function LoginPage() {
   const handlePointerMove = (event) => {
     const el = pageRef.current;
     if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    const clientX = event.clientX;
+    const clientY = event.clientY;
 
-    el.style.setProperty('--rx', `${(-y * 5.5).toFixed(2)}deg`);
-    el.style.setProperty('--ry', `${(x * 6.5).toFixed(2)}deg`);
-    el.style.setProperty('--px', `${(x * 18).toFixed(1)}px`);
-    el.style.setProperty('--py', `${(y * 18).toFixed(1)}px`);
-    el.style.setProperty('--gx', `${((x + 0.5) * 100).toFixed(1)}%`);
-    el.style.setProperty('--gy', `${((y + 0.5) * 100).toFixed(1)}%`);
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect();
+      const x = (clientX - rect.left) / rect.width - 0.5;
+      const y = (clientY - rect.top) / rect.height - 0.5;
+
+      el.style.setProperty('--rx', `${(-y * 4.5).toFixed(2)}deg`);
+      el.style.setProperty('--ry', `${(x * 5.5).toFixed(2)}deg`);
+    });
   };
 
   const handlePointerLeave = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
     const el = pageRef.current;
     if (!el) return;
     el.style.setProperty('--rx', '0deg');
     el.style.setProperty('--ry', '0deg');
-    el.style.setProperty('--px', '0px');
-    el.style.setProperty('--py', '0px');
-    el.style.setProperty('--gx', '50%');
-    el.style.setProperty('--gy', '50%');
   };
 
   const handleEmailChange = (event) => {

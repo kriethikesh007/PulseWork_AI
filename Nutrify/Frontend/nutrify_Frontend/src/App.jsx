@@ -1,24 +1,36 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import AppLayout from './components/AppLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import DashboardPage from './pages/DashboardPage';
-import FoodsPage from './pages/FoodsPage';
+import { ToastProvider } from './context/ToastContext';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import TrackPage from './pages/TrackPage';
-import UsersPage from './pages/UsersPage';
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const FoodsPage = lazy(() => import('./pages/FoodsPage'));
+const TrackPage = lazy(() => import('./pages/TrackPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const AdminOverviewPage = lazy(() => import('./pages/admin/AdminOverviewPage'));
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
+const AdminFoodsPage = lazy(() => import('./pages/admin/AdminFoodsPage'));
 
 function PublicOnlyRoute({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    return (
+      <Navigate
+        to={user?.role === 'admin' ? '/admin' : '/dashboard'}
+        replace
+      />
+    );
   }
   return children;
 }
 
 function AppRoutes() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const defaultAuthRoute = user?.role === 'admin' ? '/admin' : '/dashboard';
 
   return (
     <Routes>
@@ -70,11 +82,42 @@ function AppRoutes() {
         }
       />
       <Route
-        path="/users"
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <AppLayout>
+              <ProfilePage />
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/admin"
         element={
           <ProtectedRoute requireAdmin>
             <AppLayout>
-              <UsersPage />
+              <AdminOverviewPage />
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/users"
+        element={
+          <ProtectedRoute requireAdmin>
+            <AppLayout>
+              <AdminUsersPage />
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/foods"
+        element={
+          <ProtectedRoute requireAdmin>
+            <AppLayout>
+              <AdminFoodsPage />
             </AppLayout>
           </ProtectedRoute>
         }
@@ -83,7 +126,10 @@ function AppRoutes() {
       <Route
         path="*"
         element={
-          <Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />
+          <Navigate
+            to={isAuthenticated ? defaultAuthRoute : '/login'}
+            replace
+          />
         }
       />
     </Routes>
@@ -93,9 +139,19 @@ function AppRoutes() {
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
+      <ToastProvider>
+        <BrowserRouter>
+          <Suspense
+            fallback={
+              <div style={{ padding: '48px 24px', textAlign: 'center', color: '#556159' }}>
+                Loading Nutrify...
+              </div>
+            }
+          >
+            <AppRoutes />
+          </Suspense>
+        </BrowserRouter>
+      </ToastProvider>
     </AuthProvider>
   );
 }

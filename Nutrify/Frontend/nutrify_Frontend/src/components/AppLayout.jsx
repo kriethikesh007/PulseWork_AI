@@ -1,26 +1,49 @@
 import { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import {
+  CalendarDays,
+  ChevronRight,
+  Database,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  ShieldCheck,
+  UserCircle,
+  Users,
+  Utensils,
+  X,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './AppLayout.css';
+
+const PAGE_TITLES = {
+  '/dashboard': { section: 'Workspace', title: 'Daily Dashboard' },
+  '/foods': { section: 'Workspace', title: 'Food Catalog' },
+  '/track': { section: 'Workspace', title: 'Meal Tracking & History' },
+  '/profile': { section: 'Account', title: 'Profile & Session' },
+  '/admin': { section: 'Admin Console', title: 'Admin Overview' },
+  '/admin/users': { section: 'Admin Console', title: 'User Management' },
+  '/admin/foods': { section: 'Admin Console', title: 'Food Management' },
+};
 
 function NutrifyLogo() {
   return (
     <svg
-      width="28"
-      height="28"
+      width="30"
+      height="30"
       viewBox="0 0 28 28"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="28" height="28" rx="8" fill="#1B4332" />
+      <rect width="28" height="28" rx="8" fill="#244C3A" />
       <path
         d="M20.5 7.5C15.5 7.5 11.2 9.8 9.3 13.9C8.2 16.3 8.4 18.8 9.2 20.5C11.1 20.8 13.8 20.5 16.1 19C19.6 16.7 20.7 12.1 20.5 7.5Z"
-        fill="#D9ED92"
+        fill="#C7D98B"
       />
       <path
         d="M8.5 20.5C10.8 16.8 13.9 13.9 18 11.5"
-        stroke="#1B4332"
+        stroke="#173A2B"
         strokeWidth="1.75"
         strokeLinecap="round"
       />
@@ -31,102 +54,201 @@ function NutrifyLogo() {
 function AppLayout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const isAdmin = user?.role === 'admin';
+  const pageMeta = PAGE_TITLES[location.pathname] || {
+    section: 'Nutrify',
+    title: 'Nutrition Workspace',
+  };
 
   const handleLogout = () => {
     logout();
     navigate('/login', { replace: true });
   };
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeSidebar = () => setSidebarOpen(false);
+  const avatarInitial = (user?.email?.[0] || 'N').toUpperCase();
 
   return (
-    <div className="app-shell">
-      <header className="app-header">
-        <div className="app-header__inner">
-          <NavLink to="/dashboard" className="app-brand" onClick={closeMenu}>
+    <div className="shell">
+      {sidebarOpen && (
+        <div
+          className="shell-scrim"
+          onClick={closeSidebar}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`shell-sidebar${sidebarOpen ? ' shell-sidebar--open' : ''}`}
+        aria-label="Primary sidebar"
+      >
+        <div className="sidebar-head">
+          <NavLink
+            to={isAdmin ? '/admin' : '/dashboard'}
+            className="sidebar-brand"
+            onClick={closeSidebar}
+          >
             <NutrifyLogo />
-            <div className="app-brand__text">
-              <span className="app-brand__name">Nutrify</span>
-              <span className="app-brand__tag">Daily Nutrition</span>
+            <div className="sidebar-brand__text">
+              <span className="sidebar-brand__name">Nutrify</span>
+              <span className="sidebar-brand__tag">
+                {isAdmin ? 'Admin Console' : 'Nutrition Tracker'}
+              </span>
             </div>
           </NavLink>
 
           <button
             type="button"
-            className="app-menu-toggle"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
+            className="sidebar-close"
+            onClick={closeSidebar}
+            aria-label="Close navigation menu"
           >
-            <span className="app-menu-toggle__bar" />
-            <span className="app-menu-toggle__bar" />
-            <span className="app-menu-toggle__bar" />
+            <X size={18} />
           </button>
-
-          <nav
-            className={`app-nav${menuOpen ? ' app-nav--open' : ''}`}
-            aria-label="Main navigation"
-          >
-            <div className="app-nav__links">
-              <NavLink
-                to="/dashboard"
-                onClick={closeMenu}
-                className={({ isActive }) =>
-                  `app-nav__link${isActive ? ' app-nav__link--active' : ''}`
-                }
-              >
-                Dashboard
-              </NavLink>
-              <NavLink
-                to="/foods"
-                onClick={closeMenu}
-                className={({ isActive }) =>
-                  `app-nav__link${isActive ? ' app-nav__link--active' : ''}`
-                }
-              >
-                Foods
-              </NavLink>
-              <NavLink
-                to="/track"
-                onClick={closeMenu}
-                className={({ isActive }) =>
-                  `app-nav__link${isActive ? ' app-nav__link--active' : ''}`
-                }
-              >
-                Tracking
-              </NavLink>
-              {user?.role === 'admin' && (
-                <NavLink
-                  to="/users"
-                  onClick={closeMenu}
-                  className={({ isActive }) =>
-                    `app-nav__link${isActive ? ' app-nav__link--active' : ''}`
-                  }
-                >
-                  Users
-                </NavLink>
-              )}
-            </div>
-
-            <div className="app-user">
-              <div className="app-user__meta">
-                <span className="app-user__email">{user?.email || 'Member'}</span>
-                <span className="app-user__role">{user?.role || 'user'}</span>
-              </div>
-              <button
-                type="button"
-                className="app-logout-btn"
-                onClick={handleLogout}
-              >
-                Log out
-              </button>
-            </div>
-          </nav>
         </div>
-      </header>
 
-      <main className="app-main">{children}</main>
+        <nav className="sidebar-nav">
+          <div className="sidebar-group">
+            <span className="sidebar-group__label">Nutrition</span>
+            <NavLink
+              to="/dashboard"
+              onClick={closeSidebar}
+              className={({ isActive }) =>
+                `sidebar-link${isActive ? ' sidebar-link--active' : ''}`
+              }
+            >
+              <LayoutDashboard size={18} aria-hidden="true" />
+              <span>Dashboard</span>
+            </NavLink>
+            <NavLink
+              to="/foods"
+              onClick={closeSidebar}
+              className={({ isActive }) =>
+                `sidebar-link${isActive ? ' sidebar-link--active' : ''}`
+              }
+            >
+              <Utensils size={18} aria-hidden="true" />
+              <span>Food Catalog</span>
+            </NavLink>
+            <NavLink
+              to="/track"
+              onClick={closeSidebar}
+              className={({ isActive }) =>
+                `sidebar-link${isActive ? ' sidebar-link--active' : ''}`
+              }
+            >
+              <CalendarDays size={18} aria-hidden="true" />
+              <span>Meal Tracking</span>
+            </NavLink>
+          </div>
+
+          {isAdmin && (
+            <div className="sidebar-group">
+              <span className="sidebar-group__label">Administration</span>
+              <NavLink
+                to="/admin"
+                end
+                onClick={closeSidebar}
+                className={({ isActive }) =>
+                  `sidebar-link${isActive ? ' sidebar-link--active' : ''}`
+                }
+              >
+                <ShieldCheck size={18} aria-hidden="true" />
+                <span>Admin Overview</span>
+              </NavLink>
+              <NavLink
+                to="/admin/users"
+                onClick={closeSidebar}
+                className={({ isActive }) =>
+                  `sidebar-link${isActive ? ' sidebar-link--active' : ''}`
+                }
+              >
+                <Users size={18} aria-hidden="true" />
+                <span>User Management</span>
+              </NavLink>
+              <NavLink
+                to="/admin/foods"
+                onClick={closeSidebar}
+                className={({ isActive }) =>
+                  `sidebar-link${isActive ? ' sidebar-link--active' : ''}`
+                }
+              >
+                <Database size={18} aria-hidden="true" />
+                <span>Food Management</span>
+              </NavLink>
+            </div>
+          )}
+
+          <div className="sidebar-group">
+            <span className="sidebar-group__label">Account</span>
+            <NavLink
+              to="/profile"
+              onClick={closeSidebar}
+              className={({ isActive }) =>
+                `sidebar-link${isActive ? ' sidebar-link--active' : ''}`
+              }
+            >
+              <UserCircle size={18} aria-hidden="true" />
+              <span>Profile</span>
+            </NavLink>
+          </div>
+        </nav>
+
+        <div className="sidebar-footer">
+          <div className="sidebar-user">
+            <div className="sidebar-user__avatar" aria-hidden="true">
+              {avatarInitial}
+            </div>
+            <div className="sidebar-user__info">
+              <span className="sidebar-user__email">{user?.email || 'Member'}</span>
+              <span className="sidebar-user__role">{user?.role || 'user'}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="sidebar-logout"
+            onClick={handleLogout}
+          >
+            <LogOut size={16} aria-hidden="true" />
+            <span>Log out</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="shell-body">
+        <header className="shell-topbar">
+          <div className="topbar-left">
+            <button
+              type="button"
+              className="topbar-menu-btn"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open navigation menu"
+            >
+              <Menu size={20} />
+            </button>
+
+            <nav className="topbar-breadcrumb" aria-label="Breadcrumb">
+              <span className="topbar-breadcrumb__section">{pageMeta.section}</span>
+              <ChevronRight size={14} aria-hidden="true" />
+              <span className="topbar-breadcrumb__current">{pageMeta.title}</span>
+            </nav>
+          </div>
+
+          <NavLink to="/profile" className="topbar-profile">
+            <span className="topbar-profile__avatar" aria-hidden="true">
+              {avatarInitial}
+            </span>
+            <span className="topbar-profile__email">{user?.email || 'Member'}</span>
+            <span className="topbar-profile__role">{user?.role || 'user'}</span>
+          </NavLink>
+        </header>
+
+        <main className="shell-main">{children}</main>
+      </div>
     </div>
   );
 }

@@ -1,15 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { addFoodTrack, getTodayIsoDate } from '../services/trackService';
 import './FoodDetailModal.css';
 
 function FoodDetailModal({ food, onClose, onTracked }) {
   const { user } = useAuth();
+  const { showToast } = useToast();
   const [quantity, setQuantity] = useState('1');
   const [date, setDate] = useState(getTodayIsoDate());
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   if (!food) return null;
 
@@ -40,6 +52,7 @@ function FoodDetailModal({ food, onClose, onTracked }) {
         quantity: qtyNumber,
       });
       setFeedback({ type: 'success', message: res.message });
+      showToast(`Added ${food.name} to your daily track`);
       if (onTracked) {
         onTracked();
       }

@@ -61,6 +61,11 @@ export async function apiRequest(
   }
 
   if (!response.ok) {
+    if (auth && response.status === 401) {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      window.dispatchEvent(new Event('nutrify:unauthorized'));
+    }
+
     const errorMessage =
       payload?.message ||
       payload?.Message ||
